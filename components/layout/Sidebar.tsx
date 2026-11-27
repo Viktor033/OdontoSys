@@ -65,12 +65,20 @@ export default function Sidebar({
   const menuItems = allClinicalItems.filter(item => item.roles.includes(role));
   const adminItems = allManagementItems.filter(item => item.roles.includes(role));
 
+  const handleNavClick = () => {
+    setIsMobileOpen(false);
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      setIsCollapsed(true);
+    }
+  };
+
   const NavItem = ({ icon: Icon, label, href }: { icon: any; label: string; href: string }) => {
     const isActive = pathname === href || (pathname.startsWith(href) && href !== "/");
 
     return (
       <Link
         href={href}
+        onClick={handleNavClick}
         className={`
           flex items-center gap-3 px-3 py-2.5 rounded-[10px] mx-2 mb-1
           transition-all duration-200 group relative
@@ -198,7 +206,10 @@ export default function Sidebar({
           </button>
 
           <button
-            onClick={() => router.push("/login")}
+            onClick={() => {
+              setIsMobileOpen(false);
+              router.push("/login");
+            }}
             className={`flex items-center gap-3 px-3 py-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-[10px] transition-colors w-full cursor-pointer ${
               isCollapsed ? "justify-center" : ""
             }`}
