@@ -1,0 +1,211 @@
+"use client";
+
+import React, { useState } from "react";
+import { Settings, Building2, Bell, CreditCard, MessageSquare, Shield, Save, Upload } from "lucide-react";
+
+export default function ConfigPage() {
+  const [activeSection, setActiveSection] = useState("clinica");
+
+  const menu = [
+    { id: "clinica", label: "Perfil de la Clínica", icon: Building2 },
+    { id: "mensajes", label: "Plantillas de WhatsApp", icon: MessageSquare },
+    { id: "notificaciones", label: "Notificaciones", icon: Bell },
+    { id: "seguridad", label: "Seguridad y Accesos", icon: Shield },
+    { id: "suscripcion", label: "Mi Plan (OdontoSys)", icon: CreditCard },
+  ];
+
+  return (
+    <div className="flex flex-col h-full gap-6">
+      
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-slate-900 p-5 rounded-[12px] border border-slate-200 dark:border-slate-800 shadow-sm transition-colors shrink-0">
+        <div>
+          <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+            <Settings className="text-[#1B4F8A] dark:text-blue-400" />
+            Configuración del Sistema
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Personaliza tu consultorio, automatizaciones y tu suscripción.</p>
+        </div>
+        
+        <button className="flex items-center gap-2 bg-[#1B4F8A] text-white px-5 py-2.5 rounded-[10px] text-sm font-medium hover:bg-blue-800 transition-all shadow-sm w-full sm:w-auto justify-center">
+          <Save size={18} />
+          Guardar Cambios
+        </button>
+      </div>
+
+      {/* Main Layout: Sidebar + Content */}
+      <div className="flex flex-col md:flex-row flex-1 bg-white dark:bg-slate-900 rounded-[12px] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-colors">
+        
+        {/* Settings Sidebar */}
+        <div className="w-full md:w-64 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800 p-4 shrink-0 bg-slate-50/50 dark:bg-slate-900/50 overflow-x-auto md:overflow-y-auto">
+          <nav className="flex md:flex-col gap-1">
+            {menu.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => setActiveSection(item.id)}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-[8px] text-sm font-medium transition-colors whitespace-nowrap md:whitespace-normal
+                  ${activeSection === item.id 
+                    ? "bg-[#1B4F8A]/10 dark:bg-blue-900/30 text-[#1B4F8A] dark:text-blue-400" 
+                    : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200"
+                  }`}
+              >
+                <item.icon size={18} className={activeSection === item.id ? "text-[#1B4F8A] dark:text-blue-400" : "text-slate-400"} />
+                {item.label}
+              </button>
+            ))}
+          </nav>
+        </div>
+
+        {/* Settings Content Area */}
+        <div className="flex-1 p-6 md:p-8 overflow-y-auto">
+          
+          {/* SECTION: PERFIL DE LA CLÍNICA */}
+          {activeSection === "clinica" && (
+            <div className="max-w-2xl animate-in fade-in duration-300">
+              <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 mb-6">Información General</h2>
+              
+              <div className="flex items-center gap-6 mb-8">
+                <div className="w-24 h-24 rounded-full bg-slate-100 dark:bg-slate-800 border-2 border-dashed border-slate-300 dark:border-slate-700 flex flex-col items-center justify-center text-slate-400 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                  <Upload size={24} className="mb-1" />
+                  <span className="text-[10px] font-medium uppercase tracking-wider">Logo</span>
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">Logotipo de la Clínica</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs">Sube un logo en formato PNG o JPG. Tamaño recomendado: 256x256px.</p>
+                  <button className="mt-3 text-sm font-medium text-[#1B4F8A] dark:text-blue-400 hover:underline">Subir imagen</button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-1.5 md:col-span-2">
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Nombre de la Clínica</label>
+                  <input type="text" defaultValue="Consultorio Dr. Pérez" className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-[8px] bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-1 focus:ring-[#2E86C1] focus:border-[#2E86C1] outline-none text-sm" />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Teléfono Principal</label>
+                  <input type="tel" defaultValue="+54 9 11 4455-6677" className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-[8px] bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-1 focus:ring-[#2E86C1] focus:border-[#2E86C1] outline-none text-sm" />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Email de Contacto</label>
+                  <input type="email" defaultValue="contacto@odontoperez.com" className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-[8px] bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-1 focus:ring-[#2E86C1] focus:border-[#2E86C1] outline-none text-sm" />
+                </div>
+                <div className="space-y-1.5 md:col-span-2">
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Dirección</label>
+                  <input type="text" defaultValue="Av. Corrientes 1234, Piso 5, CABA" className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-[8px] bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-1 focus:ring-[#2E86C1] focus:border-[#2E86C1] outline-none text-sm" />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* SECTION: PLANTILLAS WHATSAPP */}
+          {activeSection === "mensajes" && (
+            <div className="max-w-3xl animate-in fade-in duration-300">
+              <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 mb-2">Automatización de WhatsApp</h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">Configura los mensajes predeterminados que el sistema enviará a tus pacientes.</p>
+
+              <div className="space-y-6">
+                <div className="p-5 border border-slate-200 dark:border-slate-800 rounded-[10px] bg-slate-50/50 dark:bg-slate-800/30">
+                  <div className="flex justify-between items-center mb-3">
+                    <h3 className="font-bold text-slate-800 dark:text-slate-200 text-sm">Recordatorio de Turno (24hs antes)</h3>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-medium text-slate-500">Activo</span>
+                      <div className="w-10 h-5 bg-[#27AE60] rounded-full relative cursor-pointer">
+                        <div className="absolute right-1 top-0.5 w-4 h-4 bg-white rounded-full"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <textarea 
+                    defaultValue="Hola {{nombre_paciente}}, te recordamos tu turno en la clínica odontológica para el día {{fecha}} a las {{hora}}. Por favor, confírmanos tu asistencia. ¡Gracias!"
+                    className="w-full p-3 border border-slate-200 dark:border-slate-700 rounded-[8px] bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-sm min-h-[100px] outline-none focus:border-[#2E86C1]"
+                  />
+                  <p className="text-xs text-slate-400 mt-2">Variables disponibles: <code className="bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded text-[#2E86C1]">{"{{nombre_paciente}}"}</code> <code className="bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded text-[#2E86C1]">{"{{fecha}}"}</code> <code className="bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded text-[#2E86C1]">{"{{hora}}"}</code></p>
+                </div>
+
+                <div className="p-5 border border-slate-200 dark:border-slate-800 rounded-[10px] bg-slate-50/50 dark:bg-slate-800/30">
+                  <div className="flex justify-between items-center mb-3">
+                    <h3 className="font-bold text-slate-800 dark:text-slate-200 text-sm">Mensaje de Bienvenida (Nuevos Pacientes)</h3>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-medium text-slate-500">Activo</span>
+                      <div className="w-10 h-5 bg-[#27AE60] rounded-full relative cursor-pointer">
+                        <div className="absolute right-1 top-0.5 w-4 h-4 bg-white rounded-full"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <textarea 
+                    defaultValue="¡Hola {{nombre_paciente}}! Bienvenido/a a nuestro consultorio. Estamos felices de que nos hayas elegido para cuidar tu salud bucal."
+                    className="w-full p-3 border border-slate-200 dark:border-slate-700 rounded-[8px] bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-sm min-h-[80px] outline-none focus:border-[#2E86C1]"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* SECTION: SUSCRIPCION */}
+          {activeSection === "suscripcion" && (
+            <div className="max-w-2xl animate-in fade-in duration-300">
+              <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 mb-6">Plan y Facturación</h2>
+              
+              <div className="bg-gradient-to-br from-[#1B4F8A] to-[#2E86C1] p-6 rounded-[12px] text-white shadow-md relative overflow-hidden mb-8">
+                <div className="absolute right-0 top-0 opacity-10 pointer-events-none">
+                  <Shield size={120} className="-mr-10 -mt-10" />
+                </div>
+                
+                <div className="relative z-10">
+                  <div className="flex justify-between items-start mb-6">
+                    <div>
+                      <h3 className="text-blue-100 font-medium text-sm uppercase tracking-wider mb-1">Plan Actual</h3>
+                      <div className="text-3xl font-bold">Pro Edition</div>
+                    </div>
+                    <span className="px-3 py-1 bg-white/20 rounded-full text-xs font-bold backdrop-blur-sm border border-white/30">
+                      Activo
+                    </span>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4 border-t border-blue-400/30 pt-4">
+                    <div>
+                      <p className="text-blue-100 text-xs">Próximo cobro</p>
+                      <p className="font-semibold text-sm">15 de Junio, 2026</p>
+                    </div>
+                    <div>
+                      <p className="text-blue-100 text-xs">Monto</p>
+                      <p className="font-semibold text-sm">$ 49.99 USD / mes</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 mb-4">Método de Pago</h3>
+              <div className="flex items-center justify-between p-4 border border-slate-200 dark:border-slate-800 rounded-[8px] bg-white dark:bg-slate-900">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-8 bg-slate-100 dark:bg-slate-800 rounded flex items-center justify-center">
+                    <span className="font-bold text-xs italic text-[#1A1F71]">VISA</span>
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-slate-800 dark:text-slate-200">Termina en 4242</p>
+                    <p className="text-xs text-slate-500">Expira 12/28</p>
+                  </div>
+                </div>
+                <button className="text-sm font-medium text-[#2E86C1] hover:text-[#1B4F8A]">Actualizar</button>
+              </div>
+
+            </div>
+          )}
+          
+          {/* PLACEHOLDERS FOR OTHERS */}
+          {(activeSection === "notificaciones" || activeSection === "seguridad") && (
+            <div className="flex flex-col items-center justify-center py-20 text-center animate-in fade-in duration-300">
+              <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4 text-slate-400">
+                <Settings size={32} />
+              </div>
+              <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100 mb-2">Panel en Desarrollo</h3>
+              <p className="text-slate-500 dark:text-slate-400 max-w-md">
+                Esta sección está siendo preparada por nuestro equipo y estará disponible en la próxima actualización.
+              </p>
+            </div>
+          )}
+
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Base @theme sets Tailwind token defaults.
+   Runtime theme switching is handled via ThemeProvider
+   which sets CSS custom properties directly on :root at runtime. */
+@theme {
+  --color-slate-50:  #F4F7FE;
+  --color-slate-100: #E0E5F2;
+  --color-slate-200: #A3AED0;
+  --color-slate-300: #8F9BBA;
+  --color-slate-400: #707EAE;
+  --color-slate-500: #2B3674;
+  --color-slate-600: #1B2A5E;
+  --color-slate-700: #15224D;
+  --color-slate-800: #111C44;
+  --color-slate-900: #0B1437;
+  --color-slate-950: #050B20;
+}
+
+/* Smooth color transition when switching themes */
+*, *::before, *::after {
+  transition: background-color 0.25s ease, border-color 0.2s ease, color 0.15s ease;
+}
+
+/* Print styles: strict black & white clinical sheet */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  *, *::before, *::after {
+    transition: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  html, body, main, #__next {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    outline: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  aside, header, nav, .no-print {
+    display: none !important;
+  }
+
+  #odontogram-print-sheet,
+  #patient-history-print-sheet,
+  #budget-print-sheet {
+    display: block !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    filter: grayscale(100%) contrast(120%);
+  }
+
+  body.printing-budget #odontogram-print-sheet {
+    display: none !important;
+  }
+}
