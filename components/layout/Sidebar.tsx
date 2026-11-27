@@ -76,7 +76,6 @@ export default function Sidebar({
 
   const handleNavClick = () => {
     setIsMobileOpen(false);
-    setIsCollapsed(true);
   };
 
   const NavItem = ({ icon: Icon, label, href }: { icon: any; label: string; href: string }) => {
