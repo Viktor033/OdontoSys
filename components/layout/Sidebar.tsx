@@ -132,12 +132,7 @@ export default function Sidebar({
             isCollapsed ? "justify-center px-2" : "justify-between px-4"
           }`}
         >
-          <button
-            type="button"
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            className="flex items-center gap-3 overflow-hidden cursor-pointer"
-            title={isCollapsed ? "Expandir menú" : "Colapsar menú"}
-          >
+          <div className="flex items-center gap-3 overflow-hidden">
             {branding.logoDataUrl ? (
               <img
                 src={branding.logoDataUrl}
@@ -154,7 +149,7 @@ export default function Sidebar({
                 {branding.clinicName || "OdontoSys"}
               </span>
             )}
-          </button>
+          </div>
           {!isCollapsed && (
             <button
               className="md:hidden text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
