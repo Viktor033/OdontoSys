@@ -1,10 +1,32 @@
 "use client";
 
 import React, { useState } from "react";
-import { Settings, Building2, Bell, CreditCard, MessageSquare, Shield, Save, Upload } from "lucide-react";
+import { Settings, Building2, Bell, CreditCard, MessageSquare, Shield, Save, Upload, CheckCircle2 } from "lucide-react";
 
 export default function ConfigPage() {
   const [activeSection, setActiveSection] = useState("clinica");
+  const [savedToast, setSavedToast] = useState(false);
+
+  // Notification settings state
+  const [notifSettings, setNotifSettings] = useState({
+    whatsappTurnos24h: true,
+    whatsappCuotasPorVencer: true,
+    emailResumenFacturacion: true,
+    alertaStockCritico: true,
+    alertaCancelacionTurno: true,
+    sonidoNotificaciones: false,
+    diasAnticipacionCuota: 3,
+    horaEnvioRecordatorios: "09:00",
+  });
+
+  const toggleNotif = (key: keyof typeof notifSettings) => {
+    setNotifSettings(prev => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const handleSaveConfig = () => {
+    setSavedToast(true);
+    setTimeout(() => setSavedToast(false), 3000);
+  };
 
   const menu = [
     { id: "clinica", label: "Perfil de la Clínica", icon: Building2 },
@@ -27,10 +49,20 @@ export default function ConfigPage() {
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Personaliza tu consultorio, automatizaciones y tu suscripción.</p>
         </div>
         
-        <button className="flex items-center gap-2 bg-[#1B4F8A] text-white px-5 py-2.5 rounded-[10px] text-sm font-medium hover:bg-blue-800 transition-all shadow-sm w-full sm:w-auto justify-center">
-          <Save size={18} />
-          Guardar Cambios
-        </button>
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          {savedToast && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-xs font-semibold bg-green-100 dark:bg-green-900/30 text-[#27AE60]">
+              <CheckCircle2 size={15} /> Configuración guardada
+            </span>
+          )}
+          <button
+            onClick={handleSaveConfig}
+            className="flex items-center gap-2 bg-[#1B4F8A] text-white px-5 py-2.5 rounded-[10px] text-sm font-medium hover:bg-blue-800 transition-all shadow-sm w-full sm:w-auto justify-center cursor-pointer"
+          >
+            <Save size={18} />
+            Guardar Cambios
+          </button>
+        </div>
       </div>
 
       {/* Main Layout: Sidebar + Content */}
@@ -191,16 +223,143 @@ export default function ConfigPage() {
             </div>
           )}
           
-          {/* PLACEHOLDERS FOR OTHERS */}
-          {(activeSection === "notificaciones" || activeSection === "seguridad") && (
-            <div className="flex flex-col items-center justify-center py-20 text-center animate-in fade-in duration-300">
-              <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4 text-slate-400">
-                <Settings size={32} />
+          {/* SECTION: NOTIFICACIONES */}
+          {activeSection === "notificaciones" && (
+            <div className="max-w-3xl animate-in fade-in duration-300 space-y-6">
+              <div>
+                <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">
+                  Configuración de Notificaciones y Alertas Automáticas
+                </h2>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                  Define qué alertas recibe cada rol (Admin, Secretaria y Contador) y los avisos automáticos a pacientes.
+                </p>
               </div>
-              <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100 mb-2">Panel en Desarrollo</h3>
-              <p className="text-slate-500 dark:text-slate-400 max-w-md">
-                Esta sección está siendo preparada por nuestro equipo y estará disponible en la próxima actualización.
+
+              <div className="space-y-3">
+                {[
+                  {
+                    key: "whatsappTurnos24h" as const,
+                    title: "Recordatorio automático de Turno por WhatsApp (24 hs antes)",
+                    desc: "Envía confirmación automática al paciente y actualiza el estado en la Agenda de Secretaría.",
+                    badge: "Secretaria / Pacientes",
+                  },
+                  {
+                    key: "whatsappCuotasPorVencer" as const,
+                    title: "Aviso de Vencimiento de Cuota de Tratamiento",
+                    desc: "Notifica al paciente y alerta en recepción cuando una cuota financiada está próxima a vencer.",
+                    badge: "Secretaria / Contador",
+                  },
+                  {
+                    key: "alertaCancelacionTurno" as const,
+                    title: "Alerta inmediata por Cancelación o Reprogramación de Turno",
+                    desc: "Muestra notificación en la campana superior cuando un paciente cancela un turno agendado.",
+                    badge: "Admin / Secretaria",
+                  },
+                  {
+                    key: "alertaStockCritico" as const,
+                    title: "Alerta de Stock Crítico de Insumos Odontológicos",
+                    desc: "Notifica cuando un material del inventario llega o baja de su stock mínimo configurado.",
+                    badge: "Admin",
+                  },
+                  {
+                    key: "emailResumenFacturacion" as const,
+                    title: "Reporte Mensual de Facturación Real y Saldos en Cuotas",
+                    desc: "Envía el cierre contable con todos los recibos cobrados y cuotas pendientes al Contador.",
+                    badge: "Contador / Admin",
+                  },
+                ].map((item) => {
+                  const active = notifSettings[item.key];
+                  return (
+                    <div
+                      key={item.key}
+                      className="p-4 border border-slate-200 dark:border-slate-800 rounded-[12px] bg-slate-50/50 dark:bg-slate-800/30 flex items-center justify-between gap-4"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">{item.title}</h3>
+                          <span className="px-2 py-0.5 text-[10px] font-bold rounded bg-blue-100 dark:bg-slate-800 text-[#1B4F8A] dark:text-blue-400">
+                            {item.badge}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{item.desc}</p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => toggleNotif(item.key)}
+                        className={`w-11 h-6 rounded-full relative transition-colors shrink-0 cursor-pointer ${
+                          active ? "bg-[#27AE60]" : "bg-slate-300 dark:bg-slate-700"
+                        }`}
+                      >
+                        <span
+                          className={`absolute top-0.5 w-5 h-5 bg-white rounded-full transition-transform ${
+                            active ? "right-0.5" : "left-0.5"
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Parámetros de horario y anticipación */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <div className="p-4 border border-slate-200 dark:border-slate-800 rounded-[12px] bg-white dark:bg-slate-900 space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">
+                    Días de anticipación para aviso de Cuota
+                  </label>
+                  <select
+                    value={notifSettings.diasAnticipacionCuota}
+                    onChange={(e) =>
+                      setNotifSettings(prev => ({ ...prev, diasAnticipacionCuota: Number(e.target.value) }))
+                    }
+                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-[8px] bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm outline-none"
+                  >
+                    <option value={1}>1 día antes del vencimiento</option>
+                    <option value={3}>3 días antes del vencimiento</option>
+                    <option value={5}>5 días antes del vencimiento</option>
+                    <option value={7}>7 días antes del vencimiento</option>
+                  </select>
+                </div>
+
+                <div className="p-4 border border-slate-200 dark:border-slate-800 rounded-[12px] bg-white dark:bg-slate-900 space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">
+                    Horario de envío automático de recordatorios
+                  </label>
+                  <input
+                    type="time"
+                    value={notifSettings.horaEnvioRecordatorios}
+                    onChange={(e) =>
+                      setNotifSettings(prev => ({ ...prev, horaEnvioRecordatorios: e.target.value }))
+                    }
+                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-[8px] bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* PLACEHOLDER FOR SEGURIDAD */}
+          {activeSection === "seguridad" && (
+            <div className="max-w-2xl animate-in fade-in duration-300 space-y-4">
+              <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">Seguridad y Permisos por Rol</h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                El control de acceso basado en roles (RBAC) se encuentra activo para los 3 perfiles del consultorio:
               </p>
+              <div className="space-y-3 text-xs">
+                <div className="p-4 rounded-[10px] border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
+                  <strong className="text-slate-800 dark:text-slate-100 block mb-1">1. Admin / Director Médico (admin@odontosys.com)</strong>
+                  Acceso a Dashboard, Odontograma, Historiales, Pacientes, Staff, Inventario y Configuración.
+                </div>
+                <div className="p-4 rounded-[10px] border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
+                  <strong className="text-slate-800 dark:text-slate-100 block mb-1">2. Secretaria / Recepción (secretaria@odontosys.com)</strong>
+                  Acceso exclusivo a Agenda Semanal, Cobro de Turnos y Directorio de Pacientes.
+                </div>
+                <div className="p-4 rounded-[10px] border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
+                  <strong className="text-slate-800 dark:text-slate-100 block mb-1">3. Contador / Finanzas (contador@odontosys.com)</strong>
+                  Acceso exclusivo a Métricas de Facturación Mensual, Saldos en Cuotas y Aranceles/Convenios.
+                </div>
+              </div>
             </div>
           )}
 
