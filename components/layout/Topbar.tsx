@@ -91,13 +91,11 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
 
+  // Close role menu on outside click
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setRoleMenuOpen(false);
-      }
-      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
-        setNotifOpen(false);
       }
     };
     document.addEventListener("mousedown", handleOutside);
@@ -173,113 +171,130 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
         {/* Notifications Dropdown */}
         <div className="relative" ref={notifRef}>
           <button
-            onClick={() => setNotifOpen(o => !o)}
-            className="relative p-1.5 text-slate-500 dark:text-slate-400 hover:text-[#1B4F8A] dark:hover:text-blue-400 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setRoleMenuOpen(false);
+              setNotifOpen(prev => !prev);
+            }}
+            className="relative p-2 text-slate-500 dark:text-slate-400 hover:text-[#1B4F8A] dark:hover:text-blue-400 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             title="Notificaciones"
           >
-            <Bell size={20} />
+            <Bell size={20} className="pointer-events-none" />
             {unreadCount > 0 && (
-              <span className="absolute top-0 right-0 w-4 h-4 bg-[#E74C3C] text-white text-[10px] font-bold flex items-center justify-center rounded-full">
+              <span className="pointer-events-none absolute top-0.5 right-0.5 w-4 h-4 bg-[#E74C3C] text-white text-[10px] font-bold flex items-center justify-center rounded-full">
                 {unreadCount}
               </span>
             )}
           </button>
 
           {notifOpen && (
-            <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[14px] shadow-2xl z-[250] overflow-hidden animate-in fade-in duration-150">
-              <div className="p-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/60 dark:bg-slate-800/50">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
-                    Notificaciones
-                  </span>
-                  {unreadCount > 0 && (
-                    <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-red-100 dark:bg-red-900/40 text-[#E74C3C]">
-                      {unreadCount} nuevas
+            <>
+              <div
+                className="fixed inset-0 z-[9998]"
+                onClick={() => setNotifOpen(false)}
+              />
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="fixed sm:absolute right-4 sm:right-0 top-16 sm:top-full sm:mt-2 w-80 sm:w-96 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-[14px] shadow-2xl z-[9999] overflow-hidden"
+              >
+                <div className="p-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/60 dark:bg-slate-800/50">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
+                      Notificaciones
                     </span>
+                    {unreadCount > 0 && (
+                      <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-red-100 dark:bg-red-900/40 text-[#E74C3C]">
+                        {unreadCount} nuevas
+                      </span>
+                    )}
+                  </div>
+                  {unreadCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={markAllAsRead}
+                      className="text-[11px] font-semibold text-[#2E86C1] dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
+                    >
+                      <Check size={12} /> Marcar leídas
+                    </button>
                   )}
                 </div>
-                {unreadCount > 0 && (
-                  <button
-                    onClick={markAllAsRead}
-                    className="text-[11px] font-semibold text-[#2E86C1] dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
-                  >
-                    <Check size={12} /> Marcar leídas
-                  </button>
-                )}
-              </div>
 
-              <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
-                {roleNotifications.length > 0 ? (
-                  roleNotifications.map((item) => {
-                    const Icon =
-                      item.type === "pago"
-                        ? CreditCard
-                        : item.type === "stock"
-                        ? AlertTriangle
-                        : Clock;
-                    const iconStyle =
-                      item.type === "pago"
-                        ? "bg-green-100 dark:bg-green-900/30 text-[#27AE60]"
-                        : item.type === "stock"
-                        ? "bg-amber-100 dark:bg-amber-900/30 text-amber-500"
-                        : "bg-blue-100 dark:bg-blue-900/30 text-[#2E86C1]";
+                <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                  {roleNotifications.length > 0 ? (
+                    roleNotifications.map((item) => {
+                      const Icon =
+                        item.type === "pago"
+                          ? CreditCard
+                          : item.type === "stock"
+                          ? AlertTriangle
+                          : Clock;
+                      const iconStyle =
+                        item.type === "pago"
+                          ? "bg-green-100 dark:bg-green-900/30 text-[#27AE60]"
+                          : item.type === "stock"
+                          ? "bg-amber-100 dark:bg-amber-900/30 text-amber-500"
+                          : "bg-blue-100 dark:bg-blue-900/30 text-[#2E86C1]";
 
-                    return (
-                      <div
-                        key={item.id}
-                        onClick={() => handleNotificationClick(item)}
-                        className={`p-3.5 flex items-start gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer ${
-                          !item.read ? "bg-blue-50/30 dark:bg-slate-800/30" : ""
-                        }`}
-                      >
-                        <div className={`p-2 rounded-[8px] shrink-0 mt-0.5 ${iconStyle}`}>
-                          <Icon size={15} />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
-                              {item.title}
-                            </p>
-                            {!item.read && (
-                              <span className="w-2 h-2 rounded-full bg-[#2E86C1] shrink-0"></span>
-                            )}
-                          </div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-                            {item.desc}
-                          </p>
-                          <span className="text-[10px] text-slate-400 mt-1 block">{item.time}</span>
-                        </div>
-                        <button
-                          onClick={(e) => removeNotification(item.id, e)}
-                          className="text-slate-400 hover:text-red-500 p-1 transition-colors"
-                          title="Descartar"
+                      return (
+                        <div
+                          key={item.id}
+                          onClick={() => handleNotificationClick(item)}
+                          className={`p-3.5 flex items-start gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer ${
+                            !item.read ? "bg-blue-50/30 dark:bg-slate-800/30" : ""
+                          }`}
                         >
-                          <Trash2 size={13} />
-                        </button>
-                      </div>
-                    );
-                  })
-                ) : (
-                  <div className="p-6 text-center text-xs text-slate-400">
-                    No tenés notificaciones pendientes para tu rol.
+                          <div className={`p-2 rounded-[8px] shrink-0 mt-0.5 ${iconStyle}`}>
+                            <Icon size={15} />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                                {item.title}
+                              </p>
+                              {!item.read && (
+                                <span className="w-2 h-2 rounded-full bg-[#2E86C1] shrink-0"></span>
+                              )}
+                            </div>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                              {item.desc}
+                            </p>
+                            <span className="text-[10px] text-slate-400 mt-1 block">{item.time}</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => removeNotification(item.id, e)}
+                            className="text-slate-400 hover:text-red-500 p-1 transition-colors cursor-pointer"
+                            title="Descartar"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <div className="p-6 text-center text-xs text-slate-400">
+                      No tenés notificaciones pendientes para tu rol.
+                    </div>
+                  )}
+                </div>
+
+                {role === "admin" && (
+                  <div className="p-2.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/30 text-center">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNotifOpen(false);
+                        router.push("/config");
+                      }}
+                      className="text-xs font-semibold text-[#1B4F8A] dark:text-blue-400 hover:underline cursor-pointer"
+                    >
+                      Configurar preferencias de notificaciones →
+                    </button>
                   </div>
                 )}
               </div>
-
-              {role === "admin" && (
-                <div className="p-2.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/30 text-center">
-                  <button
-                    onClick={() => {
-                      setNotifOpen(false);
-                      router.push("/config");
-                    }}
-                    className="text-xs font-semibold text-[#1B4F8A] dark:text-blue-400 hover:underline cursor-pointer"
-                  >
-                    Configurar preferencias de notificaciones →
-                  </button>
-                </div>
-              )}
-            </div>
+            </>
           )}
         </div>
 
