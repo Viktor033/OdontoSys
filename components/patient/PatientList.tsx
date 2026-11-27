@@ -2,20 +2,32 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Search, Plus, Filter, Phone, UserPlus, Printer, FileText } from "lucide-react";
+import { Search, Plus, Filter, Phone, UserPlus, Printer, FileText, Trash2, AlertTriangle, X, CheckCircle2 } from "lucide-react";
 import NewPatientModal from "./NewPatientModal";
 import OdontogramPrintSheet, { MOCK_PATIENTS_DATA, PatientRecord, buildTeethForPatient } from "../odontogram/OdontogramPrintSheet";
 
 export default function PatientList() {
+  const [patients, setPatients] = useState<PatientRecord[]>(MOCK_PATIENTS_DATA);
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [patientToPrint, setPatientToPrint] = useState<PatientRecord | null>(MOCK_PATIENTS_DATA[0]);
+  const [patientToDelete, setPatientToDelete] = useState<PatientRecord | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
 
-  const filteredPatients = MOCK_PATIENTS_DATA.filter(p =>
+  const filteredPatients = patients.filter(p =>
     p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     p.dni.includes(searchTerm) ||
     (p.phone && p.phone.includes(searchTerm))
   );
+
+  const handleConfirmDelete = () => {
+    if (!patientToDelete) return;
+    const removedName = patientToDelete.name;
+    setPatients(prev => prev.filter(p => p.id !== patientToDelete.id));
+    setPatientToDelete(null);
+    setToast(`Paciente "${removedName}" eliminado correctamente del directorio.`);
+    setTimeout(() => setToast(null), 3500);
+  };
 
   const handlePrintPatient = (patient: PatientRecord) => {
     setPatientToPrint(patient);
@@ -62,6 +74,18 @@ export default function PatientList() {
             Nuevo Paciente
           </button>
         </div>
+
+        {toast && (
+          <div className="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-300 px-4 py-3 rounded-[10px] flex items-center justify-between text-xs font-semibold shrink-0 animate-in fade-in duration-200">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 size={16} className="text-[#27AE60] shrink-0" />
+              <span>{toast}</span>
+            </div>
+            <button onClick={() => setToast(null)}>
+              <X size={14} />
+            </button>
+          </div>
+        )}
 
       {/* Filters & Table Container */}
       <div className="flex flex-col flex-1 bg-white dark:bg-slate-900 rounded-[12px] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-colors">
@@ -166,6 +190,14 @@ export default function PatientList() {
                           <Printer size={14} />
                           Imprimir
                         </button>
+                        <button
+                          onClick={() => setPatientToDelete(patient)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 hover:bg-red-100 dark:hover:bg-red-900/50 rounded-[8px] transition-colors cursor-pointer"
+                          title="Eliminar paciente"
+                        >
+                          <Trash2 size={14} />
+                          Eliminar
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -177,7 +209,7 @@ export default function PatientList() {
         
         {/* Pagination Info */}
         <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 shrink-0">
-          <span>Mostrando {filteredPatients.length} de {MOCK_PATIENTS_DATA.length} pacientes</span>
+          <span>Mostrando {filteredPatients.length} de {patients.length} pacientes</span>
           <div className="flex gap-1">
             <button className="px-3 py-1 border border-slate-200 dark:border-slate-700 rounded-[6px] hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50">Anterior</button>
             <button className="px-3 py-1 border border-slate-200 dark:border-slate-700 rounded-[6px] hover:bg-slate-50 dark:hover:bg-slate-800">Siguiente</button>
@@ -191,6 +223,53 @@ export default function PatientList() {
       isOpen={isModalOpen} 
       onClose={() => setIsModalOpen(false)} 
     />
+
+    {/* Modal de Confirmación para Eliminar Paciente */}
+    {patientToDelete && (
+      <div
+        className="fixed inset-0 bg-black/50 backdrop-blur-xs z-[300] flex items-center justify-center p-4 print:hidden"
+        onClick={() => setPatientToDelete(null)}
+      >
+        <div
+          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[16px] shadow-2xl max-w-sm w-full p-6 relative flex flex-col items-center text-center animate-in fade-in zoom-in-95 duration-200"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            onClick={() => setPatientToDelete(null)}
+            className="absolute top-3 right-3 p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          >
+            <X size={18} />
+          </button>
+
+          <div className="w-14 h-14 rounded-full bg-red-100 dark:bg-red-900/30 text-[#E74C3C] flex items-center justify-center mb-4">
+            <AlertTriangle size={30} />
+          </div>
+
+          <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1">
+            ¿Eliminar paciente?
+          </h3>
+
+          <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
+            Estás por eliminar a <strong className="text-slate-800 dark:text-slate-200">{patientToDelete.name}</strong> (DNI {patientToDelete.dni}) del directorio.
+          </p>
+
+          <div className="flex items-center gap-3 w-full">
+            <button
+              onClick={() => setPatientToDelete(null)}
+              className="flex-1 py-2.5 px-4 rounded-[10px] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-sm transition-colors cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              onClick={handleConfirmDelete}
+              className="flex-1 py-2.5 px-4 rounded-[10px] bg-[#E74C3C] hover:bg-red-600 text-white font-semibold text-sm transition-colors shadow-sm cursor-pointer"
+            >
+              Sí, eliminar
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
 
     {/* Print Sheet for Selected Patient */}
     <OdontogramPrintSheet
