@@ -21,6 +21,7 @@ import ThemePicker from "./ThemePicker";
 import LanguagePicker from "./LanguagePicker";
 import { useLang } from "../lang-provider";
 import { useAuth, ROLE_PROFILES, UserRole } from "../auth-provider";
+import { loadClinicBranding, DEFAULT_CLINIC_BRANDING, ClinicBranding } from "../config/ConfigPage";
 
 interface NotificationItem {
   id: number;
@@ -87,9 +88,17 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
   const [roleMenuOpen, setRoleMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
+  const [branding, setBranding] = useState<ClinicBranding>(DEFAULT_CLINIC_BRANDING);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setBranding(loadClinicBranding());
+    const onUpdate = () => setBranding(loadClinicBranding());
+    window.addEventListener("odontosys-branding-updated", onUpdate);
+    return () => window.removeEventListener("odontosys-branding-updated", onUpdate);
+  }, []);
 
   // Close role menu on outside click
   useEffect(() => {
@@ -306,12 +315,20 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
             onClick={() => setRoleMenuOpen(o => !o)}
             className="flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800 px-2 py-1 rounded-[12px] transition-colors cursor-pointer border border-slate-200 dark:border-slate-800"
           >
-            <div className={`w-8 h-8 rounded-full ${profile.badgeColor} text-white flex items-center justify-center font-bold text-xs`}>
-              {profile.initials}
-            </div>
+            {role === "admin" && branding.ownerPhotoDataUrl ? (
+              <img
+                src={branding.ownerPhotoDataUrl}
+                alt={branding.ownerName}
+                className="w-8 h-8 rounded-full object-cover shrink-0 border border-slate-200 dark:border-slate-700"
+              />
+            ) : (
+              <div className={`w-8 h-8 rounded-full ${profile.badgeColor} text-white flex items-center justify-center font-bold text-xs`}>
+                {profile.initials}
+              </div>
+            )}
             <div className="hidden sm:flex flex-col text-left">
               <span className="text-xs font-bold text-slate-800 dark:text-slate-100 leading-none">
-                {profile.name}
+                {role === "admin" ? branding.ownerName || profile.name : profile.name}
               </span>
               <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
                 {role.toUpperCase()}

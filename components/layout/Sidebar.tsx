@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLang } from "../lang-provider";
 import { useAuth } from "../auth-provider";
+import { loadClinicBranding, DEFAULT_CLINIC_BRANDING, ClinicBranding } from "../config/ConfigPage";
 import {
   LayoutDashboard,
   Users,
@@ -36,6 +37,14 @@ export default function Sidebar({
   const router = useRouter();
   const { t } = useLang();
   const { role, profile } = useAuth();
+  const [branding, setBranding] = useState<ClinicBranding>(DEFAULT_CLINIC_BRANDING);
+
+  useEffect(() => {
+    setBranding(loadClinicBranding());
+    const onUpdate = () => setBranding(loadClinicBranding());
+    window.addEventListener("odontosys-branding-updated", onUpdate);
+    return () => window.removeEventListener("odontosys-branding-updated", onUpdate);
+  }, []);
 
   // Cada rol tiene su propio menú específico sin pisarse
   const allClinicalItems = [
@@ -130,12 +139,20 @@ export default function Sidebar({
             className="flex items-center gap-3 overflow-hidden cursor-pointer"
             title={isCollapsed ? "Expandir menú" : "Colapsar menú"}
           >
-            <div className="w-8 h-8 rounded-lg bg-[#1B4F8A] flex items-center justify-center shrink-0">
-              <span className="text-white font-bold text-lg">O</span>
-            </div>
+            {branding.logoDataUrl ? (
+              <img
+                src={branding.logoDataUrl}
+                alt="Logo"
+                className="w-8 h-8 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-slate-700"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-lg bg-[#1B4F8A] flex items-center justify-center shrink-0">
+                <span className="text-white font-bold text-lg">O</span>
+              </div>
+            )}
             {!isCollapsed && (
-              <span className="font-bold text-[#1B4F8A] dark:text-blue-400 text-lg truncate tracking-tight">
-                OdontoSys
+              <span className="font-bold text-[#1B4F8A] dark:text-blue-400 text-base truncate tracking-tight">
+                {branding.clinicName || "OdontoSys"}
               </span>
             )}
           </button>
@@ -155,15 +172,23 @@ export default function Sidebar({
             isCollapsed ? "justify-center px-2" : ""
           }`}
         >
-          <div
-            className={`w-10 h-10 rounded-full ${profile.badgeColor} text-white flex items-center justify-center font-semibold shrink-0`}
-          >
-            {profile.initials}
-          </div>
+          {role === "admin" && branding.ownerPhotoDataUrl ? (
+            <img
+              src={branding.ownerPhotoDataUrl}
+              alt={branding.ownerName}
+              className="w-10 h-10 rounded-full object-cover shrink-0 border border-slate-200 dark:border-slate-700"
+            />
+          ) : (
+            <div
+              className={`w-10 h-10 rounded-full ${profile.badgeColor} text-white flex items-center justify-center font-semibold shrink-0`}
+            >
+              {profile.initials}
+            </div>
+          )}
           {!isCollapsed && (
             <div className="flex flex-col min-w-0">
               <span className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
-                {profile.name}
+                {role === "admin" ? branding.ownerName || profile.name : profile.name}
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400 truncate">
                 {profile.title}

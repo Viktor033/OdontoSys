@@ -1,11 +1,84 @@
 "use client";
 
-import React, { useState } from "react";
-import { Settings, Building2, Bell, CreditCard, MessageSquare, Shield, Save, Upload, CheckCircle2 } from "lucide-react";
+import React, { useState, useRef, useEffect } from "react";
+import { Settings, Building2, Bell, CreditCard, MessageSquare, Shield, Save, Upload, CheckCircle2, Trash2, User } from "lucide-react";
+
+const STORAGE_CLINIC_BRAND_KEY = "odontosys_clinic_brand_v1";
+
+export interface ClinicBranding {
+  clinicName: string;
+  ownerName: string;
+  logoDataUrl: string | null;
+  ownerPhotoDataUrl: string | null;
+  phone: string;
+  email: string;
+  address: string;
+}
+
+export const DEFAULT_CLINIC_BRANDING: ClinicBranding = {
+  clinicName: "Consultorio Dr. Pérez",
+  ownerName: "Dr. Ricardo Pérez",
+  logoDataUrl: null,
+  ownerPhotoDataUrl: null,
+  phone: "+54 9 11 4455-6677",
+  email: "contacto@odontoperez.com",
+  address: "Av. Corrientes 1234, Piso 5, CABA",
+};
+
+export function loadClinicBranding(): ClinicBranding {
+  if (typeof window === "undefined") return DEFAULT_CLINIC_BRANDING;
+  try {
+    const raw = localStorage.getItem(STORAGE_CLINIC_BRAND_KEY);
+    if (!raw) return DEFAULT_CLINIC_BRANDING;
+    return { ...DEFAULT_CLINIC_BRANDING, ...JSON.parse(raw) };
+  } catch {
+    return DEFAULT_CLINIC_BRANDING;
+  }
+}
+
+export function saveClinicBranding(data: ClinicBranding) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(STORAGE_CLINIC_BRAND_KEY, JSON.stringify(data));
+  window.dispatchEvent(new Event("odontosys-branding-updated"));
+}
 
 export default function ConfigPage() {
   const [activeSection, setActiveSection] = useState("clinica");
   const [savedToast, setSavedToast] = useState(false);
+  const [branding, setBranding] = useState<ClinicBranding>(DEFAULT_CLINIC_BRANDING);
+
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const ownerInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setBranding(loadClinicBranding());
+  }, []);
+
+  const handleImageUpload = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    field: "logoDataUrl" | "ownerPhotoDataUrl"
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === "string" ? reader.result : null;
+      setBranding(prev => {
+        const updated = { ...prev, [field]: result };
+        saveClinicBranding(updated);
+        return updated;
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveImage = (field: "logoDataUrl" | "ownerPhotoDataUrl") => {
+    setBranding(prev => {
+      const updated = { ...prev, [field]: null };
+      saveClinicBranding(updated);
+      return updated;
+    });
+  };
 
   // Notification settings state
   const [notifSettings, setNotifSettings] = useState({
@@ -24,6 +97,7 @@ export default function ConfigPage() {
   };
 
   const handleSaveConfig = () => {
+    saveClinicBranding(branding);
     setSavedToast(true);
     setTimeout(() => setSavedToast(false), 3000);
   };
@@ -94,36 +168,170 @@ export default function ConfigPage() {
           {/* SECTION: PERFIL DE LA CLÍNICA */}
           {activeSection === "clinica" && (
             <div className="max-w-2xl animate-in fade-in duration-300">
-              <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 mb-6">Información General</h2>
-              
-              <div className="flex items-center gap-6 mb-8">
-                <div className="w-24 h-24 rounded-full bg-slate-100 dark:bg-slate-800 border-2 border-dashed border-slate-300 dark:border-slate-700 flex flex-col items-center justify-center text-slate-400 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
-                  <Upload size={24} className="mb-1" />
-                  <span className="text-[10px] font-medium uppercase tracking-wider">Logo</span>
+              <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 mb-6">
+                Identidad Visual e Información General
+              </h2>
+
+              {/* Inputs ocultos para subir archivos */}
+              <input
+                ref={logoInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                className="hidden"
+                onChange={(e) => handleImageUpload(e, "logoDataUrl")}
+              />
+              <input
+                ref={ownerInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="hidden"
+                onChange={(e) => handleImageUpload(e, "ownerPhotoDataUrl")}
+              />
+
+              {/* Tarjetas de carga: 1) Logo del Consultorio y 2) Foto del Dueño / Director */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8">
+                {/* 1. Logo del Consultorio */}
+                <div className="p-4 rounded-[12px] border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-center gap-4">
+                  <div
+                    onClick={() => logoInputRef.current?.click()}
+                    className="w-20 h-20 rounded-2xl bg-white dark:bg-slate-800 border-2 border-dashed border-slate-300 dark:border-slate-700 flex flex-col items-center justify-center text-slate-400 cursor-pointer hover:border-[#2E86C1] overflow-hidden shrink-0 transition-colors"
+                    title="Hacé clic para seleccionar imagen"
+                  >
+                    {branding.logoDataUrl ? (
+                      <img
+                        src={branding.logoDataUrl}
+                        alt="Logo Clínica"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <>
+                        <Upload size={22} className="mb-1" />
+                        <span className="text-[10px] font-bold uppercase tracking-wider">Logo</span>
+                      </>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                      Logo del Consultorio
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Se muestra en la esquina superior de la barra lateral.
+                    </p>
+                    <div className="flex items-center gap-3 mt-2.5">
+                      <button
+                        type="button"
+                        onClick={() => logoInputRef.current?.click()}
+                        className="text-xs font-bold text-[#2E86C1] dark:text-blue-400 hover:underline cursor-pointer"
+                      >
+                        {branding.logoDataUrl ? "Cambiar logo" : "Subir imagen"}
+                      </button>
+                      {branding.logoDataUrl && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveImage("logoDataUrl")}
+                          className="text-xs font-semibold text-red-500 hover:underline flex items-center gap-1 cursor-pointer"
+                        >
+                          <Trash2 size={12} /> Quitar
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">Logotipo de la Clínica</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs">Sube un logo en formato PNG o JPG. Tamaño recomendado: 256x256px.</p>
-                  <button className="mt-3 text-sm font-medium text-[#1B4F8A] dark:text-blue-400 hover:underline">Subir imagen</button>
+
+                {/* 2. Foto del Dueño / Profesional */}
+                <div className="p-4 rounded-[12px] border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-center gap-4">
+                  <div
+                    onClick={() => ownerInputRef.current?.click()}
+                    className="w-20 h-20 rounded-full bg-white dark:bg-slate-800 border-2 border-dashed border-slate-300 dark:border-slate-700 flex flex-col items-center justify-center text-slate-400 cursor-pointer hover:border-[#2E86C1] overflow-hidden shrink-0 transition-colors"
+                    title="Hacé clic para subir foto del profesional"
+                  >
+                    {branding.ownerPhotoDataUrl ? (
+                      <img
+                        src={branding.ownerPhotoDataUrl}
+                        alt="Foto Profesional"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <>
+                        <User size={22} className="mb-1" />
+                        <span className="text-[10px] font-bold uppercase tracking-wider">Foto</span>
+                      </>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                      Foto del Dueño / Director
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Se muestra en el perfil activo de la barra lateral y superior.
+                    </p>
+                    <div className="flex items-center gap-3 mt-2.5">
+                      <button
+                        type="button"
+                        onClick={() => ownerInputRef.current?.click()}
+                        className="text-xs font-bold text-[#2E86C1] dark:text-blue-400 hover:underline cursor-pointer"
+                      >
+                        {branding.ownerPhotoDataUrl ? "Cambiar foto" : "Subir foto"}
+                      </button>
+                      {branding.ownerPhotoDataUrl && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveImage("ownerPhotoDataUrl")}
+                          className="text-xs font-semibold text-red-500 hover:underline flex items-center gap-1 cursor-pointer"
+                        >
+                          <Trash2 size={12} /> Quitar
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-1.5 md:col-span-2">
+                <div className="space-y-1.5">
                   <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Nombre de la Clínica</label>
-                  <input type="text" defaultValue="Consultorio Dr. Pérez" className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-[8px] bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-1 focus:ring-[#2E86C1] focus:border-[#2E86C1] outline-none text-sm" />
+                  <input
+                    type="text"
+                    value={branding.clinicName}
+                    onChange={(e) => setBranding(prev => ({ ...prev, clinicName: e.target.value }))}
+                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-[8px] bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-1 focus:ring-[#2E86C1] focus:border-[#2E86C1] outline-none text-sm"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Nombre del Dueño / Director Médico</label>
+                  <input
+                    type="text"
+                    value={branding.ownerName}
+                    onChange={(e) => setBranding(prev => ({ ...prev, ownerName: e.target.value }))}
+                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-[8px] bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-1 focus:ring-[#2E86C1] focus:border-[#2E86C1] outline-none text-sm"
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Teléfono Principal</label>
-                  <input type="tel" defaultValue="+54 9 11 4455-6677" className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-[8px] bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-1 focus:ring-[#2E86C1] focus:border-[#2E86C1] outline-none text-sm" />
+                  <input
+                    type="tel"
+                    value={branding.phone}
+                    onChange={(e) => setBranding(prev => ({ ...prev, phone: e.target.value }))}
+                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-[8px] bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-1 focus:ring-[#2E86C1] focus:border-[#2E86C1] outline-none text-sm"
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Email de Contacto</label>
-                  <input type="email" defaultValue="contacto@odontoperez.com" className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-[8px] bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-1 focus:ring-[#2E86C1] focus:border-[#2E86C1] outline-none text-sm" />
+                  <input
+                    type="email"
+                    value={branding.email}
+                    onChange={(e) => setBranding(prev => ({ ...prev, email: e.target.value }))}
+                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-[8px] bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-1 focus:ring-[#2E86C1] focus:border-[#2E86C1] outline-none text-sm"
+                  />
                 </div>
                 <div className="space-y-1.5 md:col-span-2">
                   <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Dirección</label>
-                  <input type="text" defaultValue="Av. Corrientes 1234, Piso 5, CABA" className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-[8px] bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-1 focus:ring-[#2E86C1] focus:border-[#2E86C1] outline-none text-sm" />
+                  <input
+                    type="text"
+                    value={branding.address}
+                    onChange={(e) => setBranding(prev => ({ ...prev, address: e.target.value }))}
+                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-[8px] bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-1 focus:ring-[#2E86C1] focus:border-[#2E86C1] outline-none text-sm"
+                  />
                 </div>
               </div>
             </div>
