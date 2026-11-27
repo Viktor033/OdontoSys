@@ -67,9 +67,7 @@ export default function Sidebar({
 
   const handleNavClick = () => {
     setIsMobileOpen(false);
-    if (typeof window !== "undefined" && window.innerWidth < 1024) {
-      setIsCollapsed(true);
-    }
+    setIsCollapsed(true);
   };
 
   const NavItem = ({ icon: Icon, label, href }: { icon: any; label: string; href: string }) => {
@@ -121,8 +119,17 @@ export default function Sidebar({
         `}
       >
         {/* Header / Logo */}
-        <div className="flex items-center h-16 px-4 border-b border-slate-100 dark:border-slate-800 shrink-0 justify-between">
-          <div className="flex items-center gap-3 overflow-hidden">
+        <div
+          className={`flex items-center h-16 border-b border-slate-100 dark:border-slate-800 shrink-0 ${
+            isCollapsed ? "justify-center px-2" : "justify-between px-4"
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            className="flex items-center gap-3 overflow-hidden cursor-pointer"
+            title={isCollapsed ? "Expandir menú" : "Colapsar menú"}
+          >
             <div className="w-8 h-8 rounded-lg bg-[#1B4F8A] flex items-center justify-center shrink-0">
               <span className="text-white font-bold text-lg">O</span>
             </div>
@@ -131,13 +138,15 @@ export default function Sidebar({
                 OdontoSys
               </span>
             )}
-          </div>
-          <button
-            className="md:hidden text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
-            onClick={() => setIsMobileOpen(false)}
-          >
-            <X size={20} />
           </button>
+          {!isCollapsed && (
+            <button
+              className="md:hidden text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+              onClick={() => setIsMobileOpen(false)}
+            >
+              <X size={20} />
+            </button>
+          )}
         </div>
 
         {/* User Profile Info */}
@@ -196,7 +205,10 @@ export default function Sidebar({
         <div className="p-3 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2 shrink-0">
           <button
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="hidden md:flex items-center gap-3 px-3 py-2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 rounded-[10px] hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors w-full cursor-pointer"
+            className={`hidden md:flex items-center gap-3 px-3 py-2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 rounded-[10px] hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors w-full cursor-pointer ${
+              isCollapsed ? "justify-center px-0" : ""
+            }`}
+            title={isCollapsed ? "Expandir barra" : "Colapsar barra"}
           >
             <ChevronLeft
               size={20}
